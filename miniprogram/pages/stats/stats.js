@@ -12,9 +12,10 @@ Page({
     avgGuesses: 0,
     avgTimeDisplay: '0:00',   // 平均用时（格式化字符串）
 
-    // 每日挑战
-    challengeDay: 7,
+    // 每日挑战（连续完成天数、今日是否已完成、副标题文案）
+    challengeDay: 0,
     challengeCompleted: false,
+    challengeSub: '开启你的第一次挑战~',
 
     // 成就徽章
     badges: [
@@ -65,10 +66,62 @@ Page({
       _raw: g
     }));
 
+    // 每日挑战：连续完成天数
+    const daily = this._calcDailyChallenge(history);
+
     this.setData({
       totalGames, winRate, avgGuesses, avgTimeDisplay,
-      recentGames
+      recentGames,
+      challengeDay: daily.challengeDay,
+      challengeCompleted: daily.challengeCompleted,
+      challengeSub: daily.challengeSub
     });
+  },
+
+  /**
+   * 计算每日挑战连续天数（streak）
+   * 规则：
+   *  - 只统计 mode==='daily' 且胜利(won===true) 的记录，按自然日去重视为「完成日」
+   *  - streak 从今天开始往回连续计数；若今天未完成但昨天完成，则以昨天为锚点（连胜未断，仅今日待打卡）
+   * @param {Array} history gameHistory 原始记录
+   * @returns {{challengeDay:number, challengeCompleted:boolean, challengeSub:string}}
+   */
+  _calcDailyChallenge(history) {
+    // 收集所有「完成日」的自然日标识（去重）
+    const doneDays = new Set();
+    (history || []).forEach(g => {
+      if (g && g.mode === 'daily' && g.won === true && g.date) {
+        doneDays.add(new Date(g.date).toDateString());
+      }
+    });
+
+    const todayStr = new Date().toDateString();
+    const completedToday = doneDays.has(todayStr);
+
+    // 锚点：今天已完成则从今天往回数；否则从昨天往回数（连胜尚未中断）
+    const cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
+    if (!completedToday) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    let streak = 0;
+    while (doneDays.has(cursor.toDateString())) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    // 副标题文案
+    let challengeSub;
+    if (streak === 0) {
+      challengeSub = '开启你的第一次挑战~';
+    } else if (completedToday) {
+      challengeSub = `第 ${streak} 天 · 连胜中！`;
+    } else {
+      challengeSub = `已连续 ${streak} 天 · 今日待挑战`;
+    }
+
+    return { challengeDay: streak, challengeCompleted: completedToday, challengeSub };
   },
 
   /** 将秒数格式化为 "M:SS" 或 "H:MM:SS" */

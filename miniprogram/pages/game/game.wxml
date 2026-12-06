@@ -11,14 +11,20 @@
   bind:afterleave="onSwipeBackAfterLeave">
 
   <view class="page game-page" style="--safe-top:{{safeTop}}px">
-    <!-- 顶部信息栏：猜测次数 + 计时 -->
+    <!-- 顶部信息栏：猜测次数(左) + 计时(中) + BGM(右) -->
     <view class="game-head">
-      <view class="nav-back" bindtap="onOpenQuit">←</view>
-      <view class="game-head-center">
+      <view class="game-head-left">
         <text class="guess-count-text">第 <text class="pixel guess-count-num">{{guessCount}}</text> 次猜测</text>
       </view>
-      <view class="timer-badge">
-        <text class="pixel">{{timeDisplay}}</text>
+      <view class="game-head-center">
+        <view class="timer-badge">
+          <text class="pixel">{{timeDisplay}}</text>
+        </view>
+      </view>
+      <view class="game-head-right">
+        <view class="bgm-toggle-mini {{bgmPlaying ? 'is-playing' : 'is-paused'}}" bindtap="onToggleBgm">
+          <image class="bgm-icon" mode="aspectFit" src="{{bgmPlaying ? 'https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/music_on.png' : 'https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/music_off.png'}}" />
+        </view>
       </view>
     </view>
 
@@ -51,13 +57,24 @@
       请输入你的问题，或再次点击「提示」取消提问
     </text>
 
+    <!-- 最新结果条：每次猜测的即时反馈（词 + 相似度），未进前三时播放收纳动效 -->
+    <view wx:if="{{resultBarVisible && latestGuess}}"
+          class="result-bar {{resultBarClosing ? 'result-bar--closing' : ''}}">
+      <text class="guess-word">{{latestGuess.word}}</text>
+      <view class="guess-bar-track">
+        <view class="guess-bar-fill" style="width:{{latestGuess.score || 0}}%;background:{{latestGuess.barColor || '#FFB347'}};"></view>
+      </view>
+      <text class="guess-score pixel" style="color:{{latestGuess.barColor || '#FFB347'}};">{{latestGuess.scoreDisplay || '0.00'}}%</text>
+    </view>
+
     <!-- 猜测历史列表（进度条，仅展示前3条） -->
     <view class="history-head" wx:if="{{guesses.length > 0}}">
       <view class="history-title">
         <text>猜测记录</text>
       </view>
-      <view class="history-more" bindtap="onOpenHistory">
+      <view class="history-more {{historyPulse ? 'history-more--pulse' : ''}}" bindtap="onOpenHistory">
         <text>完整记录 →</text>
+        <view class="history-more-dot" wx:if="{{historyUnread}}"></view>
       </view>
     </view>
 

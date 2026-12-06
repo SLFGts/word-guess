@@ -40,6 +40,13 @@ Page({
     historyOpen: false,      // 完整记录弹窗开关
     sortedGuesses: [],       // 按分数升序排列的全部猜测，用于弹窗展示
 
+    // 最新结果条（每次猜测的即时反馈：词 + 相似度）
+    latestGuess: null,       // 最近一次猜测对象
+    resultBarVisible: false, // 结果条是否可见
+    resultBarClosing: false, // 结果条是否正在播放收纳动画
+    historyPulse: false,     // 「完整记录 →」入口脉冲高亮
+    historyUnread: false,    // 完整记录未读圆点（有静默收纳的新记录时点亮）
+
     // 提示状态（4层递进：类别→范围→特征→问答）
     t1: '',                   // T1 类别提示（直接展示在字数后，预生成）
     t2: '',                   // T2 范围提示（按钮1）
@@ -64,7 +71,10 @@ Page({
 
     // 加载状态
     loading: false,
-    loadingText: '加载中...'
+    loadingText: '加载中...',
+
+    // BGM 状态
+    bgmPlaying: false
   },
 
   onLoad(options) {
@@ -74,8 +84,21 @@ Page({
     this.startGame(mode);
   },
 
+  onShow() {
+    // 同步 BGM 开关状态（按钮跟用户意图走，避开 onPlay 回调时序问题）
+    const app = getApp();
+    this.setData({ bgmPlaying: app.getBgmEnabled() });
+  },
+
+  /** 切换 BGM 开关 */
+  onToggleBgm() {
+    const enabled = getApp().toggleBgm();
+    this.setData({ bgmPlaying: enabled });
+  },
+
   /** 开始新游戏 */
   async startGame(mode) {
+    this._clearResultTimers();  // 清掉上一局未播完的结果条动效
     this.setData({ loading: true, loadingText: '开局中...' });
     try {
       // 调用云函数开局
@@ -103,6 +126,11 @@ Page({
         top3Guesses: [],
         historyOpen: false,
         sortedGuesses: [],
+        latestGuess: null,
+        resultBarVisible: false,
+        resultBarClosing: false,
+        historyPulse: false,
+        historyUnread: false,
         score: 0,
         scoreDisplay: '0.00',
         similarity: 0,
@@ -201,6 +229,8 @@ Page({
         // 计算当前最高分（百分数）
         const currentMaxScore = parseFloat((maxSim * 100).toFixed(2));
 
+        const top3Guesses = this._getTop3Guesses(guesses);
+
         const update = {
           word: '',
           similarity,
@@ -209,7 +239,7 @@ Page({
           scoreHint: hint,
           scoreColor: color,
           guesses,
-          top3Guesses: this._getTop3Guesses(guesses),
+          top3Guesses,
           guessCount: guesses.length,
           _orderCounter: newOrder,
           maxScore: currentMaxScore,
@@ -219,8 +249,11 @@ Page({
         if (won || similarity >= 0.99) {
           update.targetWord = word;  // 猜中的词即为目标词
           this.setData(update);
+          this._showLatestResult(newGuess, true);  // 猜中也展示结果条（不走收纳）
           this._stopTimer();
           this._saveGameResult(true);
+          getApp().pauseBgm();       // 暂停 BGM，让胜利音效单独播放
+          getApp().playSfx('win');
           setTimeout(() => {
             const gameData = this._getGameData();
             wx.redirectTo({
@@ -231,6 +264,7 @@ Page({
         }
 
         this.setData(update);
+        this._showLatestResult(newGuess, top3Guesses.includes(newGuess));
       } else {
         // Mode A: { score: 78.8, won: false } 或 { score: null, message: '...' }
         if (res.score === null) {
@@ -261,6 +295,8 @@ Page({
         const maxScore = Math.max(...guesses.map(g => g.score));
         guesses.forEach(g => g.isBest = g.score === maxScore);
 
+        const top3Guesses = this._getTop3Guesses(guesses);
+
         const update = {
           word: '',
           score,
@@ -268,7 +304,7 @@ Page({
           scoreHint: hint,
           scoreColor: color,
           guesses,
-          top3Guesses: this._getTop3Guesses(guesses),
+          top3Guesses,
           guessCount: guesses.length,
           _orderCounter: newOrder,
           maxScore: parseFloat(maxScore.toFixed(2)),
@@ -278,8 +314,11 @@ Page({
         if (won || score === 100) {
           update.targetWord = word;  // 猜中的词即为目标词
           this.setData(update);
+          this._showLatestResult(newGuess, true);  // 猜中也展示结果条（不走收纳）
           this._stopTimer();
           this._saveGameResult(true);
+          getApp().pauseBgm();       // 暂停 BGM，让胜利音效单独播放
+          getApp().playSfx('win');
           setTimeout(() => {
             const gameData = this._getGameData();
             wx.redirectTo({
@@ -290,6 +329,7 @@ Page({
         }
 
         this.setData(update);
+        this._showLatestResult(newGuess, top3Guesses.includes(newGuess));
       }
     } catch (err) {
       console.error('猜词失败:', err);
@@ -430,6 +470,8 @@ Page({
       });
       // 放弃的局也记录到历史
       this._saveGameResult(false);
+      getApp().pauseBgm();       // 暂停 BGM，让失败音效单独播放
+      getApp().playSfx('fail');
     } catch (err) {
       console.error('获取答案失败:', err);
       // 失败则直接返回首页
@@ -440,6 +482,7 @@ Page({
   /** 放弃后再来一局 */
   onGiveupPlayAgain() {
     this.setData({ giveupOpen: false });
+    getApp().resumeBgm();        // 关闭结算弹窗，恢复 BGM
     this.setData({ startTime: Date.now() });
     this.startGame(this.data.mode);
   },
@@ -447,6 +490,7 @@ Page({
   /** 放弃后返回首页 */
   onGiveupGoHome() {
     this.setData({ giveupOpen: false });
+    getApp().resumeBgm();        // 关闭结算弹窗，恢复 BGM
     wx.reLaunch({ url: '/pages/index/index' });
   },
 
@@ -468,6 +512,7 @@ Page({
   /** 页面卸载时清除计时器 */
   onUnload() {
     this._stopTimer();
+    this._clearResultTimers();
   },
 
   /**
@@ -537,7 +582,44 @@ Page({
 
   /** 打开完整记录弹窗（按猜测时间倒序展示，最后一次在最上面） */
   onOpenHistory() {
-    this.setData({ historyOpen: true, sortedGuesses: [...this.data.guesses].reverse() });
+    this.setData({ historyOpen: true, historyUnread: false, sortedGuesses: [...this.data.guesses].reverse() });
+  },
+
+  /**
+   * 展示最新结果条（词 + 相似度）
+   * inTop3=false 时属于"静默收纳"场景：停留 1.2s 后播放 350ms 收纳动效，
+   * 然后脉冲点亮「完整记录 →」入口并挂未读圆点，传达"已收入完整记录"
+   */
+  _showLatestResult(guess, inTop3) {
+    this._clearResultTimers();
+    // 先隐藏再显示：连续猜测时强制重播入场动画，新结果直接替换旧结果
+    this.setData({ latestGuess: guess, resultBarVisible: false, resultBarClosing: false });
+    this._resultTimers.push(setTimeout(() => {
+      this.setData({ resultBarVisible: true });
+    }, 30));
+
+    if (inTop3) return;  // 进了前三：结果条常驻，列表同步 slide-in，无收纳动效
+
+    this._resultTimers.push(setTimeout(() => {
+      this.setData({ resultBarClosing: true });           // 1.2s 阅读完毕，开始收纳
+    }, 1200));
+    this._resultTimers.push(setTimeout(() => {
+      this.setData({                                      // 350ms 收纳动效播完
+        resultBarVisible: false,
+        resultBarClosing: false,
+        historyPulse: true,
+        historyUnread: true
+      });
+    }, 1200 + 350));
+    this._resultTimers.push(setTimeout(() => {
+      this.setData({ historyPulse: false });              // 入口脉冲播完即摘，圆点保留到用户点开
+    }, 1200 + 350 + 500));
+  },
+
+  /** 清除结果条相关的所有定时器（连续触发/重开一局/页面卸载时调用） */
+  _clearResultTimers() {
+    (this._resultTimers || []).forEach(t => clearTimeout(t));
+    this._resultTimers = [];
   },
 
   /** 关闭完整记录弹窗 */

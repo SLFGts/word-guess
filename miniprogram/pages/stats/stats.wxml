@@ -33,10 +33,10 @@
   <view class="challenge doodle-card">
     <view class="challenge-info">
       <text class="challenge-title">🌱 每日挑战</text>
-      <text class="challenge-sub">第 {{challengeDay}} 天 · 连胜中！</text>
+      <text class="challenge-sub">{{challengeSub}}</text>
     </view>
     <text class="challenge-day pixel">{{challengeDay}} <text class="challenge-day-sub">DAY</text></text>
-    <view class="doodle-button challenge-btn" bindtap="onChallenge">去挑战 ▶</view>
+    <view class="doodle-button challenge-btn" bindtap="onChallenge">{{challengeCompleted ? '已完成 ✓' : '去挑战 ▶'}}</view>
   </view>
 
   <!-- 成就徽章 -->

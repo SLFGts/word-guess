@@ -1,9 +1,8 @@
 /* pages/game/game.wxss */
 /* 轻松像素涂鸦风格游戏页：心流体验 — 主次分明布局 */
 
-/* 游戏页：custom 导航栏，顶部约束到胶囊按钮下方 */
+/* 游戏页：原生导航栏，无需顶部 padding */
 .game-page {
-  padding-top: var(--safe-top);
   padding-bottom: 180rpx;   /* 为底部固定操作栏预留空间 */
 }
 
@@ -11,15 +10,27 @@
 .game-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  position: relative;
-  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-2);
+}
+
+.game-head-left,
+.game-head-center,
+.game-head-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.game-head-left {
+  justify-content: flex-start;
 }
 
 .game-head-center {
-  flex: 1;
-  display: flex;
   justify-content: center;
+}
+
+.game-head-right {
+  justify-content: flex-end;
 }
 
 /* 猜测次数：纯文字，无边框阴影 */
@@ -33,13 +44,26 @@
   color: var(--color-primary);
 }
 
-
 /* 计时显示：无边框阴影 */
 .timer-badge {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   color: var(--color-text);
-  min-width: 120rpx;
-  text-align: right;
+}
+
+/* BGM 迷你按钮（游戏页顶部栏内联，裸图标） */
+.bgm-toggle-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: var(--space-2);
+  padding: var(--space-2);
+  overflow: visible;
+}
+
+.bgm-toggle-mini .bgm-icon {
+  width: 36rpx;
+  height: 36rpx;
 }
 
 /* ========== 英雄卡片：神秘目标词（视觉焦点） ========== */
@@ -47,54 +71,42 @@
   background: var(--color-card);
   border: 8rpx dashed var(--color-border);
   border-radius: var(--radius-2xl);
-  padding: 64rpx 40rpx;    /* 原型高度缩小20%：80→64 */
+  padding: 40rpx 40rpx; 
   text-align: center;
   position: relative;
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-4);
   overflow: hidden;
 }
 
 /* 卡片内部装饰：淡色涂鸦元素 */
 .hero-card::before {
-  content: '✦ ☆ ✧';
+  content: '✦ ☆ ✦';
   position: absolute;
   top: 20rpx;
   left: 50%;
   transform: translateX(-50%);
   font-size: var(--text-lg);
   color: var(--color-purple);
-  opacity: 0.4;
-  letter-spacing: 40rpx;
-}
-
-.hero-card::after {
-  content: '☁ ✿ ☁';
-  position: absolute;
-  bottom: 20rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: var(--text-lg);
-  color: var(--color-pink);
-  opacity: 0.35;
+  opacity: 0.5;
   letter-spacing: 40rpx;
 }
 
 .hero-question-row {
   display: flex;
   justify-content: center;
-  gap: 20rpx;
-  margin-bottom: var(--space-4);
+  gap: 30rpx;
+  margin-bottom: var(--space-2);
 }
 
 .hero-question {
-  font-size: 115rpx;    /* 144rpx缩小20% */
+  font-size: var(--text-5xl);   
   color: var(--color-border);
   display: inline-block;
   line-height: var(--leading-none);
 }
 
 .hero-sub {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   color: var(--color-text-sub);
   display: block;
 }
@@ -104,7 +116,7 @@
   font-size: var(--text-base);
   color: var(--color-primary);
   display: block;
-  margin-top: 8rpx;
+  margin-top: var(--space-1);
   line-height: var(--leading-tight);
 }
 
@@ -112,7 +124,7 @@
 .guess-row {
   display: flex;
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-3);
 }
 
 /* 输入框：圆角与 doodle-button 保持一致 */
@@ -202,8 +214,58 @@
 }
 
 .history-more {
+  position: relative;
   font-size: var(--text-sm);
   color: var(--color-link);
+}
+
+/* 静默收纳完成后的入口脉冲（0.5s 播完即摘除 class） */
+.history-more--pulse {
+  animation: history-pulse 0.5s ease;
+}
+
+@keyframes history-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* 完整记录未读圆点：有静默收纳的新记录时点亮，点开弹窗即消 */
+.history-more-dot {
+  position: absolute;
+  top: -4rpx;
+  right: -12rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #E87070;
+}
+
+/* ========== 最新结果条：每次猜测的即时反馈 ========== */
+.result-bar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  margin: 0 var(--space-2) var(--space-2) 0;
+  background: var(--color-card);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  animation: result-bar-in 0.25s var(--ease-out-quint) both;
+}
+
+@keyframes result-bar-in {
+  from { opacity: 0; transform: translateY(-8rpx); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 静默收纳：1.2s 停留后缩小 + 滑向右下方「完整记录 →」入口 + 淡出 */
+.result-bar--closing {
+  animation: result-bar-out 0.35s ease-in both;
+}
+
+@keyframes result-bar-out {
+  to { opacity: 0; transform: translate(64rpx, 48rpx) scale(0.6); }
 }
 
 .guess-list {
@@ -431,7 +493,7 @@
   background: var(--color-blue);
   padding: 4rpx 12rpx;
   border-radius: var(--radius-xs);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: bold;
   flex-shrink: 0;
 }
@@ -439,6 +501,7 @@
 .hint-text {
   flex: 1;
   line-height: var(--leading-snug);
+  margin-left: var(--space-2);
 }
 
 /* ========== 加载遮罩（正方形卡片 + 外部模糊） ========== */
