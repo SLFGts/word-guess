@@ -18,10 +18,12 @@
   font-size: var(--text-2xl);
   color: var(--color-primary);
 }
-.star-tr {
-  top: 60rpx; right: 36rpx;
+.star-tr {/* 🎵图案 */
+  top: 30rpx; right: 150rpx;
   font-size: var(--text-2xl);
   color: var(--color-purple);
+  padding: var(--space-2);
+  overflow: visible;
 }
 .star-br {
   bottom: calc(48rpx + var(--safe-bottom));
@@ -169,10 +171,18 @@
 }
 
 .start-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);              
   font-size: var(--text-3xl);    /* 50rpx 主行 */
   font-weight: 800;
   color: var(--color-text);
   line-height: var(--leading-tight);
+}
+.start-arrow {
+  width: 55rpx;
+  height: 55rpx;
 }
 
 .start-sub {
@@ -206,8 +216,14 @@
   transform: translate(4rpx, 4rpx);
   box-shadow: var(--shadow-xs);
 }
-.action-icon {
-  font-size: var(--text-4xl);
+.action-icon1 {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: var(--leading-none);
+}
+.action-icon2 {
+  width: 64rpx;
+  height: 64rpx;
   line-height: var(--leading-none);
 }
 .action-label {

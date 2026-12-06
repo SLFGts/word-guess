@@ -117,6 +117,29 @@ page {
   line-height: var(--leading-normal);
 }
 
+/* ========== BGM 开关（裸图标，融入装饰像素图案） ========== */
+.bgm-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  overflow: visible;
+  padding: var(--space-2);
+}
+
+.bgm-icon {
+  width: 48rpx;
+  height: 48rpx;
+  display: block;
+  animation: decoFloat 3s ease-in-out infinite;
+}
+
+/* 与首页像素装饰（.deco）一致的贴纸感浮动：上下轻微位移，on/off 状态均生效 */
+@keyframes decoFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6rpx); }
+}
+
 /* 像素字体类：原型 letter-spacing:-1px → -2rpx */
 .pixel {
   font-family: "PressStart", "Courier New", monospace;

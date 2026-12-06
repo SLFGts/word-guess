@@ -4,7 +4,7 @@
      保留刺猬为绝对主体；动效：刺猬呼吸 + 主按钮脉冲；装饰图案轻浮动 -->
 
 <view class="page home-page">
-  <!-- 标题区：词踪 + 副标题引导 + 波浪分隔
+  <!-- 标题区：词踪 + 副标题引导 + 波浪
        装饰浮在标题四周（home-header 为 relative 定位参照） -->
   <view class="home-header">
     <!-- 装饰散布：像素图案，围绕标题紧密散落 -->
@@ -30,25 +30,27 @@
 
   <!-- 开始游戏主按钮（纯 bindtap 用 view，坑 4.9；引导语融入按钮内部） -->
   <view class="doodle-button start-button" bindtap="onQuickStart">
-    <text class="start-main">开始游戏 <text class="pixel">▶</text></text>
+    <view class="start-main"><text>开始游戏</text><image class="start-arrow" src="https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/right-arrow.png" mode="aspectFit" /></view>
     <text class="start-sub">点击开始一场猜词冒险~</text>
   </view>
 
   <!-- 底部双入口卡片 -->
   <view class="bottom-actions">
     <view class="action-btn" bindtap="onGoStats">
-      <text class="action-icon">🏆</text>
+      <image class="action-icon1" src="https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/xiangsu_jiangbei.png" mode="aspectFit" />
       <text class="action-label">历史战绩</text>
     </view>
     <view class="action-btn" bindtap="onOpenRules">
-      <text class="action-icon">📖</text>
+      <image class="action-icon2" src="https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/xiangsu_rules.png?x-oss-process=image/crop,g_center,w_1400,h_1100" mode="aspectFit" />
       <text class="action-label">玩法规则</text>
     </view>
   </view>
 
   <!-- 角落像素装饰保留 -->
   <text class="star star-tl">✦</text>
-  <text class="star star-tr">◆</text>
+  <view class="star star-tr bgm-toggle {{bgmPlaying ? 'is-playing' : 'is-paused'}}" bindtap="onToggleBgm">
+    <image class="bgm-icon" mode="aspectFit" src="{{bgmPlaying ? 'https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/music_on.png' : 'https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/icons/music_off.png'}}" />
+  </view>
   <text class="star star-br"></text>
 </view>
 
