@@ -10,6 +10,9 @@ const OpenAI = require('openai').default
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 
+// Mode B 每次猜词调 Embedding API，冷启动+API 可能超默认 3s 执行上限，拉到 60s
+exports.config = { timeout: 60 }
+
 // ===== Embedding API 客户端 =====
 function embeddingClient() {
   const apiKey = process.env.LLM_API_KEY

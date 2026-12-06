@@ -8,6 +8,9 @@ const OpenAI = require('openai').default
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 
+// T2/T3/T4 均实时调 LLM（最多 3 次重试，单次 SDK 超时 30s），默认 3s 执行上限必超（-504003），与 newGame 对齐拉到 60s
+exports.config = { timeout: 60 }
+
 // LLM 客户端（qwen-turbo 走阿里云百炼）；无 key 返回 null
 function llmClient() {
   const apiKey = process.env.LLM_API_KEY

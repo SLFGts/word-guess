@@ -21,7 +21,10 @@ import os
 ROOT = Path(__file__).resolve().parent.parent
 VEC_PATH = ROOT / "data" / "vectors.json"
 VOCAB_PATH = ROOT / "data" / "vocab-final.json"
+# 原型页：优先 prototype/；2026-07-14 归档到 _legacy/prototype/ 后此路径未同步更新，回退读取
 HTML_PATH = ROOT / "prototype" / "index.html"
+if not HTML_PATH.exists():
+    HTML_PATH = ROOT / "_legacy" / "prototype" / "index.html"
 
 # 加载答案池向量
 print("加载答案池向量（106MB，十几秒）...")
@@ -403,9 +406,9 @@ class Handler(BaseHTTPRequestHandler):
             # t1/t2/t3 预生成成功则填入（点提示命中缓存秒返）；失败保持 None，点提示走原 gen 函数兜底
             games[game_id] = {"target": target, "rankings": rankings,
                               "t1": pre_t1, "t2": pre_t2, "t3": pre_t3, "qa": None}
-            # 字数开局默认给出（原 T2 结构提示前置到开局基础信息）
+            # 字数开局默认给出（原 T2 结构提示前置到开局基础信息）；t1 类别预生成成功则一并返回（与云函数 newGame 返回结构对齐）
             meta = WORD_META.get(target, {})
-            self._send_json({"gameId": game_id, "wordCount": len(WORDS), "len": meta.get("len", "?")})
+            self._send_json({"gameId": game_id, "wordCount": len(WORDS), "len": meta.get("len", "?"), "t1": pre_t1})
 
         elif path == "/guess":
             game_id = params.get("gameId")

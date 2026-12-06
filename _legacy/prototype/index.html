@@ -35,12 +35,12 @@
 <div id="score"></div>
 <div id="score-hint"></div>
 <div class="hint-row">
-  <button id="hint1" onclick="hint(1)">提示1 描述</button>
-  <button id="hint2" onclick="hint(2)">提示2 锚点</button>
+  <button id="hint1" onclick="hint(1)">提示1 范围</button>
+  <button id="hint2" onclick="hint(2)">提示2 特征</button>
   <button onclick="reveal()" style="background:#aaa;">查看答案（调试）</button>
 </div>
 <div class="qa-row" style="display:flex; gap:8px; margin:16px 0;">
-  <input id="question" placeholder="向裁判提一个问题（需先看提示1和2）" style="font-size:16px; padding:8px;">
+  <input id="question" placeholder="向裁判提一个问题（需先看范围+特征提示）" style="font-size:16px; padding:8px;">
   <button id="hint3" onclick="askJudge()" style="white-space:nowrap;">提问裁判</button>
 </div>
 <div id="hints"></div>
@@ -59,7 +59,9 @@ async function newGame() {
   document.getElementById('status').textContent = '正在出题，请稍候…';  // 开局 LLM 选词+生成提示期间给加载反馈
   const r = await fetch('/new_game', {method: 'POST'}).then(r => r.json());
   gameId = r.gameId;
-  document.getElementById('status').textContent = `目标词已选好（${r.len} 个字，${r.wordCount} 词库），开始猜`;
+  // t1 类别提示：LLM 预生成成功则随开局返回（与云函数 newGame 结构一致），失败时为空不展示
+  const t1Text = r.t1 ? `｜类别：${r.t1}` : '';
+  document.getElementById('status').textContent = `目标词已选好（${r.len} 个字，${r.wordCount} 词库）${t1Text}，开始猜`;
   document.getElementById('score').textContent = '';
   document.getElementById('score-hint').textContent = '';
   document.getElementById('hints').innerHTML = '';
@@ -130,7 +132,7 @@ function scoreHintText(score) {
   return '几乎无关';
 }
 
-// 提示：POST /hint
+// 提示：POST /hint（4 层提示系统：T1 类别开局展示；level1=T2 范围，level2=T3 特征，level3=T4 提问裁判）
 async function hint(level) {
   if (!gameId) return;
   const btn = document.getElementById('hint' + level);
@@ -140,9 +142,10 @@ async function hint(level) {
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({gameId, level})
   }).then(r => r.json());
+  const labels = {1: '范围', 2: '特征'};
   const d = document.createElement('div');
   d.className = 'hint';
-  d.textContent = `提示${level}：${r.hint}`;
+  d.textContent = `提示${level}（${labels[level] || ''}）：${r.hint}`;
   document.getElementById('hints').appendChild(d);
   if (btn) btn.disabled = true;  // 点击后变暗禁用
 }
