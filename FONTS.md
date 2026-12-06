@@ -2,17 +2,23 @@
 
 ## 当前状态
 
-✅ 字体已通过 `@font-face` + jsdelivr CDN 成功加载
+✅ 字体已通过 `@font-face` + **阿里云 OSS CDN** 成功加载（2026-07-16 从 jsdelivr 切换，commit ee87afc）
 
 **字体文件**：
 - `ZCOOLKuaiLe-Regular.woff2` - 圆润中文字体（站酷快乐体，3.1MB）
 - `PressStart2P-Regular.woff2` - 像素英文字体（115KB）
 
-**CDN 链接**：
+**CDN 链接**（app.wxss / app.js / result.js / game.js 中引用）：
 ```
-https://cdn.jsdelivr.net/gh/SLFGts/word-guess@main/miniprogram/assets/fonts/ZCOOLKuaiLe-Regular.woff2
-https://cdn.jsdelivr.net/gh/SLFGts/word-guess@main/miniprogram/assets/fonts/PressStart2P-Regular.woff2
+https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/fonts/ZCOOLKuaiLe-Regular.woff2
+https://fenger-bucket.oss-cn-beijing.aliyuncs.com/word_guess/fonts/PressStart2P-Regular.woff2
 ```
+
+**加载方式**（双路并存，均为网络地址）：
+1. `app.wxss` 的 `@font-face`（全局样式渲染用）
+2. `wx.loadFontFace`（app.js 全局预加载 + result.js Canvas 绘制前按页加载——Canvas 2D 必须在本页上下文注册字体）
+
+**本地文件**：`miniprogram/assets/fonts/` 下的 woff2 已无代码引用，仅作备份，建议删除以控制主包体积。
 
 ---
 
@@ -133,4 +139,4 @@ font-family: "PressStart", "Courier New", monospace;
 
 ---
 
-**文档最后更新**：2026-07-10
+**文档最后更新**：2026-10-12（CDN 切换为阿里云 OSS，补记 wx.loadFontFace 用法）

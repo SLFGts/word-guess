@@ -1,10 +1,12 @@
-# 猜词小程序 - 项目进度（2026-07-15 更新）
+# 猜词小程序 - 项目进度（2026-10-12 复核更新）
 
 ## 项目状态
 
-**前端高保真还原 ✅ 完成 + 后端绑定 ✅ 完成 + 双模式架构 ✅ 完成 + 提示系统3级递进 ✅ 完成**
+**前端高保真还原 ✅ 完成 + 后端绑定 ✅ 完成 + 双模式架构 ✅ 完成 + 4 层提示系统 ✅ 完成 + BGM/音效 ✅ 完成**
 
-当前处于 **B5 体验调校阶段**，基础玩法已跑通，UI 已完成高保真还原，提示系统升级为3级递进。
+当前处于 **B5 体验调校阶段**，基础玩法已跑通，UI 已完成高保真还原，提示系统为 4 层递进（T1 类别 → T2 范围 → T3 特征 → T4 提问裁判）。
+
+> **2026-10-12 复核说明**：数月未接触后重新接管项目，已通读全部代码并跑通本地链路。以下章节为本次复核的**文档校准**与**启动修复记录**，以此份文档 + 代码为准（PLAN.md 的提示系统章节、FONTS.md、BACKEND.md 的部分描述已过时，详见下文差异清单）。
 
 ---
 
@@ -49,21 +51,23 @@
 
 **切换方式**：云开发控制台设置环境变量 `SIMILARITY_MODE`（`vector` 或 `embedding`）
 
-### 3. 提示系统（3级递进）
+### 3. 提示系统（4 层递进）
 
-从原来的2级提示升级为3级递进漏斗：
+T1 类别提示在开局随 newGame 预生成并**直接展示**在字数后；T2/T3 通过按钮依次解锁；T4 为提问裁判：
 
-| 级别 | 内容 | 示例 |
-|------|------|------|
-| T1 类别 | 词性+所属大类（≤10字） | 「一种水果」「一种哺乳动物」 |
-| T2 范围 | 产地/体型/颜色/功能等（≤20字） | 「常见于热带地区」「属于犬科」 |
-| T3 特征 | 鲜明具体特征（≤20字） | 「果皮有刺且气味浓烈」「尾巴蓬松会竖起来」 |
+| 级别 | 内容 | 获取方式 | 示例 |
+|------|------|----------|------|
+| T1 类别 | 词性+所属大类（≤10字） | 开局预生成，直接展示 | 「一种水果」「一种哺乳动物」 |
+| T2 范围 | 产地/体型/颜色/功能等（≤20字） | 按钮1，LLM 实时生成 | 「常见于热带地区」「属于犬科」 |
+| T3 特征 | 鲜明具体特征（≤20字） | 按钮2，LLM 实时生成 | 「果皮有刺且气味浓烈」 |
+| T4 裁判 | 玩家提问，LLM 引导性回答 | 按钮3，每局 1 次 | 问「它是动物吗」→「是的」 |
 
 设计要点：
-- 三条提示形成「类别→范围→特征」的递进漏斗
-- LLM 一次调用预生成3条提示，玩家点击秒返
-- 泄露判定：不含目标词2字及以上子串
-- 每局每级仅可点一次
+- 四条提示形成「类别→范围→特征→交互裁判」的递进漏斗
+- LLM 一次调用（smart_pick）选词 + 预生成 T1/T2/T3，玩家点提示命中缓存秒返
+- 泄露判定：不含目标词 2 字及以上连续子串（单字重叠放过）
+- 每级每局仅可点一次；T4 须先解锁 T1+T2+T3
+- 已知边缘 case：smart_pick 失败时 t1 为 null，T4 会被「请先查看全部提示」永久阻塞（待修）
 
 ### 4. 代码质量
 
@@ -224,3 +228,60 @@
 ---
 
 **预计完成时间**：P0 MVP 可在 1-2 周内上线（含联调+测试+打磨）
+
+---
+
+## 2026-10-12 环境复核与文档校准
+
+### 1. 本地运行与调试指南（当前有效）
+
+**环境现状（已核实，无需重装）**：
+- 微信开发者工具已安装（`/Applications/wechatwebdevtools.app`），直接打开本项目根目录即可（`project.config.json`：miniprogramRoot=`miniprogram/`，AppID `wx7368dce1890844d0`）
+- 系统 Python（pyenv 3.13.3）已装全部依赖：gensim / numpy / openai / jieba / pypinyin / python-dotenv
+- Node 22 已装；高保真原型 `node_modules` 已就绪；云函数无需本地 node_modules（DevTools 上传时「云端安装依赖」）
+
+**三条本地启动路径**：
+
+| 用途 | 命令 | 地址 |
+|------|------|------|
+| 本地玩法原型（Python，验证猜词/提示核心链路） | `python3 scripts/serve_local.py` | http://localhost:8000 |
+| React 高保真原型（UI 视觉基准，只读） | `cd 高保真原型设计 && npm run dev` | http://localhost:8443 |
+| 小程序真机调试 | 微信开发者工具打开本项目 → 编译/预览 | — |
+
+**注意**：本机开着代理（ClashX），命令行访问 localhost 要加 `--noproxy '*'`，否则 connection refused。
+
+**环境变量**：`.env`（本地 Python 服务用，LLM_BASE_URL / LLM_API_KEY / LLM_MODEL=qwen-turbo）；云函数环境变量见 BACKEND.md（在云开发控制台配置，含 SIMILARITY_MODE）。
+
+**数据文件**（都在 `data/`，勿删）：`vectors.json`（106MB，本地原型用）、`vectors-f32.bin` + `vectors-words.json`（云函数 Mode A 用，需上传云存储 `vectors/`）、`vocab-final.json`（词属性）。
+
+### 2. 启动修复记录（本次）
+
+| # | 问题 | 修复 |
+|---|------|------|
+| 1 | `serve_local.py` 的 `HTML_PATH` 指向 `prototype/index.html`，该目录 2026-07-14 已归档到 `_legacy/`，GET / 一直 404 | 改为优先 `prototype/`、回退 `_legacy/prototype/` |
+| 2 | `serve_local.py` 的 `/new_game` 不返回 `t1`，与云函数 newGame 返回结构不一致，原型页拿不到类别提示 | 响应补 `t1` 字段 |
+| 3 | `_legacy/prototype/index.html` 提示按钮还是旧三级文案（描述/锚点），与 4 层系统语义不符 | 按钮改「范围/特征」，提示渲染带层级标签，开局展示 t1 |
+| 4 | 高保真原型 `npm run dev` 起不来：`vite.config.ts` 引用不存在的 `.figma/make/site.json`（Figma Make 本地配置，从未提交 git） | 补建 `.figma/make/site.json`（title/语言/robots） |
+
+### 3. 文档与代码差异清单（以代码为准，文档待刷新）
+
+| # | 文档说法 | 代码实际 |
+|---|----------|----------|
+| 1 | FONTS.md / PROGRESS.md：字体走 jsdelivr CDN | 已切阿里云 OSS `fenger-bucket.oss-cn-beijing.aliyuncs.com`（commit ee87afc），app.wxss @font-face + app.js/result.js/game.js wx.loadFontFace 双路加载 |
+| 2 | FONTS.md：不用 wx.loadFontFace | 实际在用（OSS 网络地址可加载） |
+| 3 | PROGRESS.md：提示系统 3 级递进 | 实际 4 层：T1 类别（开局展示）+ T2 范围 + T3 特征 + T4 提问裁判（game.js / getHint / serve_local 一致） |
+| 4 | PLAN.md：T1 描述 / T2 锚点 | 更旧的两级设计，已被上述 4 层取代，PLAN.md 提示章节整体过时 |
+| 5 | PROGRESS.md：无 BGM/音效记录 | app.js 已有 BGM 循环 + win/click/hint/fail 音效（OSS 音频），index/game/result 三页有开关 |
+| 6 | PROGRESS.md：每日挑战只是占位 | streak 连续天数计算已实现（stats.js `_calcDailyChallenge`），缺的只是「每日固定目标词」（daily 模式仍随机选词） |
+| 7 | BACKEND.md：Mode B 用 text-embedding-v4 | 代码默认 `text-embedding-v3`，可用环境变量 `EMBEDDING_MODEL` 覆盖 |
+| 8 | BACKEND.md 云函数 key `sk-9255...` 与 `.env` 本地 key 不同 | 两套 key；本地 key 实测免费额度已耗尽（见下） |
+| 9 | `miniprogram/assets/fonts/` 有 3.4MB 本地字体 | 无任何代码引用（字体全走 OSS），白占主包体积，建议删除或移出 |
+| 10 | newGame/package.json description「预生成T1/T2」、api.js 注释「level1=T1描述/2=T2锚点」 | 均已过时（实际 T1/T2/T3） |
+
+### 4. 当前阻塞与待办
+
+- 🔴 **DashScope key 免费额度耗尽**（实测 403 `AllocationQuota.FreeTierOnly`）：smart_pick 降级为随机选词（t1/t2/t3 全 null），T2/T3/T4 提示不可用。需在阿里云百炼控制台充值或关闭「仅使用免费额度」。云函数用的是另一套 key（BACKEND.md 记录），需在控制台确认其额度。
+- 🔴 相似度效果实测、颜色阈值调校、真机全面测试（B5 原有待办，未变）
+- 🟡 T4 裁判在 t1 为 null 时被永久阻塞（getHint lvl3 要求 t1/t2/t3 非空）——建议改为 t2+t3 非空即可触发，或 t1 缺失时兜底生成
+- 🟡 git 工作区有大量未提交改动（2026-07-16 之后的迭代），建议理一次 commit
+- 🟢 用户战绩上云（openid 体系，P1 前置，方案见 PLAN.md）
