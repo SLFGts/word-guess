@@ -34,19 +34,53 @@
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "data" },
-      { "type": "folder", "value": "scripts" },
-      { "type": "folder", "value": "prototype" },
-      { "type": "file", "value": ".env" },
-      { "type": "file", "value": ".env.example" },
-      { "type": "file", "value": "requirements.txt" },
-      { "type": "file", "value": "PLAN.md" },
-      { "type": "file", "value": "FONTS.md" },
-      { "type": "file", "value": "BACKEND.md" },
-      { "type": "file", "value": "PROGRESS.md" },
-      { "type": "file", "value": "DESIGN_PROMPT.md" }
+      {
+        "type": "folder",
+        "value": "data"
+      },
+      {
+        "type": "folder",
+        "value": "scripts"
+      },
+      {
+        "type": "folder",
+        "value": "prototype"
+      },
+      {
+        "type": "file",
+        "value": ".env"
+      },
+      {
+        "type": "file",
+        "value": ".env.example"
+      },
+      {
+        "type": "file",
+        "value": "requirements.txt"
+      },
+      {
+        "type": "file",
+        "value": "PLAN.md"
+      },
+      {
+        "type": "file",
+        "value": "FONTS.md"
+      },
+      {
+        "type": "file",
+        "value": "BACKEND.md"
+      },
+      {
+        "type": "file",
+        "value": "PROGRESS.md"
+      },
+      {
+        "type": "file",
+        "value": "DESIGN_PROMPT.md"
+      }
     ],
     "include": []
   },
-  "editorSetting": {}
+  "editorSetting": {},
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
 }

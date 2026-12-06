@@ -2,23 +2,15 @@
 <!-- 轻松像素涂鸦风格结算庆祝页 -->
 
 <view class="page result-page" style="--safe-top:{{safeTop}}px">
-  <!-- 顶部庆祝装饰 -->
-  <view class="confetti">✦ ◆ ✦ ◆ ✦</view>
-
   <!-- 庆祝标题 -->
   <view class="result-title">🎉 猜中啦！</view>
-
-  <!-- 目标词卡片：逐字渲染，4 色循环（支持任意字数目标词） -->
-  <view class="word-cards">
-    <view class="word-card word-card-{{(index % 4) + 1}}"
-          wx:for="{{targetChars}}" wx:key="*this"
-          style="animation-delay: {{index * 0.06}}s">{{item}}</view>
-  </view>
-
+  
   <!-- 中央成绩卡片 -->
   <view class="result-card doodle-card">
-    <view class="result-card-title">📊 本场成绩</view>
-
+    <!-- 目标词卡片：逐字渲染，4 色循环（支持任意字数目标词） -->
+    <view class="word-cards">
+      <view class="word-card word-card-{{(index % 4) + 1}}" wx:for="{{targetChars}}" wx:key="*this" style="animation-delay: {{index * 0.06}}s">{{item}}</view>
+    </view>
     <!-- 四宫格数据 -->
     <view class="result-grid">
       <view class="metric">

@@ -4,22 +4,24 @@
 /* 结算页：custom 导航栏，顶部约束到胶囊按钮下方 */
 .result-page {
   text-align: center;
-  padding-top: var(--space-4);
+  padding-top: var(--space-1);
 }
 
 /* 顶部彩带装饰：原型无 margin-bottom，增强为呼吸闪烁效果 */
 .confetti {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
   color: var(--color-pink);
-  font-size: 36rpx;     /* 原型 18px ×2，token 阶梯无 36rpx，保留 */
-  letter-spacing: 16rpx;   /* 原型 8px ×2 */
+  font-size: var(--text-xl);
   animation: shimmer 3s ease-in-out infinite;   /* 呼吸闪烁+字距扩缩，庆祝感 */
 }
 
 /* 庆祝标题 */
 .result-title {
-  font-size: var(--text-5xl);    /* 原型 42px ×2 = 84rpx */
+  font-size: var(--text-5xl);
   color: var(--color-orange-deep);
-  margin: 20rpx 0 6rpx;    /* 原型 10px 0 3px ×2 */
   transform: rotate(-2deg);
   font-weight: 900;
 }
@@ -35,23 +37,23 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;          /* 多字目标词换行防溢出 */
-  gap: 24rpx;              /* 此处非 scroll-view，gap 安全（坑4.2 仅限 scroll-view 内） */
-  margin-bottom: 48rpx;   /* 原型 24px ×2 */
+  gap: var(--space-4);              /* 此处非 scroll-view，gap 安全（坑4.2 仅限 scroll-view 内） */
+  margin-bottom: var(--space-3);   
 }
 
 .word-card {
   display: flex;
   align-items: center;      /* 垂直居中 */
   justify-content: center;  /* 水平居中 */
-  width: 112rpx;            /* 原型 66px ×2 ×0.8，与 height 等宽成正方形 */
-  height: 112rpx;           /* 原型 70px ×2 ×0.8 */
-  line-height: 112rpx;      /* 抵消全局 line-height:1.5 撑开，确保 flex 居中不偏 */
+  width: 100rpx;            /* 原型 66px ×2 ×0.8，与 height 等宽成正方形 */
+  height: 100rpx;           /* 原型 70px ×2 ×0.8 */
+  line-height: 100rpx;      /* 抵消全局 line-height:1.5 撑开，确保 flex 居中不偏 */
   border: var(--border-w) solid var(--color-border);
   border-radius: 24rpx;     /* 原型 15px ×2 ×0.8 */
-  box-shadow: 8rpx 8rpx 0 var(--color-shadow);  /* 原型 5px ×2 ×0.8 */
+  box-shadow: 5rpx 5rpx 0 var(--color-shadow);  /* 原型 5px ×2 ×0.8 */
   color: var(--color-on-accent);
-  font-size: 51rpx;         /* 原型 32px ×2 ×0.8 */
-  font-family: "PressStart", monospace;
+  font-size: var(--text-3xl);
+  font-family: "ZCOOL", monospace;
   animation: modal-up 0.5s var(--ease-out-back) both;
 }
 
@@ -63,7 +65,8 @@
 
 /* 成绩卡片 */
 .result-card {
-  padding: var(--space-5) 30rpx;   /* 原型 17px 15px ×2，17px 走 --space-5 */
+  padding: var(--space-4) var(--space-4);  
+  margin-top: var(--space-4);
   text-align: left;
 }
 
@@ -149,7 +152,9 @@
 .result-actions {
   display: flex;
   gap: var(--space-3);   /* 原型约 10px ×2 = 20rpx，走 --space-3 */
-  margin: 50rpx var(--space-5) 28rpx;   /* 原型 25px auto 14px ×2，左右留安全边距 */
+  /* margin: 50rpx var(--space-5) 28rpx;   原型 25px auto 14px ×2，左右留安全边距 */
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-5);
 }
 
 /* 主按钮（再来一局）：原型 width:76%; background:#ffb347; padding:13px; font-size:22px

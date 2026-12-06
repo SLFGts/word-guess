@@ -3,5 +3,5 @@
     "quit-modal": "/components/quit-modal/quit-modal",
     "giveup-modal": "/components/giveup-modal/giveup-modal"
   },
-  "navigationStyle": "custom"
+  "navigationBarTitleText": "词踪"
 }
