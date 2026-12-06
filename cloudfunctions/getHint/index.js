@@ -51,6 +51,9 @@ async function genT1(target) {
         model: process.env.LLM_MODEL || 'qwen-turbo',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.9, max_tokens: 40,
+        // qwen3.7 系列默认开启思考模式，40 token 预算会被思考 token 吃光导致无输出。
+        // 注意：必须放在参数顶层，extra_body 在 openai-node SDK 里不被识别会被丢弃。
+        enable_thinking: false,
       })
       last = resp.choices[0].message.content.trim()
       if (!leaksTarget(last, target)) return last  // 不含目标2字子串，采用
@@ -74,6 +77,9 @@ async function genT2(target, category) {
         model: process.env.LLM_MODEL || 'qwen-turbo',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.9, max_tokens: 30,
+        // qwen3.7 系列默认开启思考模式，30 token 预算会被思考 token 吃光导致无输出。
+        // 注意：必须放在参数顶层，extra_body 在 openai-node SDK 里不被识别会被丢弃。
+        enable_thinking: false,
       })
       const hint = resp.choices[0].message.content.trim()
       if (hint && !leaksTarget(hint, target)) return hint
@@ -96,6 +102,9 @@ async function genT3(target) {
         model: process.env.LLM_MODEL || 'qwen-turbo',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.9, max_tokens: 30,
+        // qwen3.7 系列默认开启思考模式，30 token 预算会被思考 token 吃光导致无输出。
+        // 注意：必须放在参数顶层，extra_body 在 openai-node SDK 里不被识别会被丢弃。
+        enable_thinking: false,
       })
       const hint = resp.choices[0].message.content.trim()
       if (hint && !leaksTarget(hint, target)) return hint
@@ -133,6 +142,9 @@ async function genQa(target, category, range, feature, question) {
       model: process.env.LLM_MODEL || 'qwen-turbo',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.9, max_tokens: 60,
+      // qwen3.7 系列默认开启思考模式，60 token 预算会被思考 token 吃光导致无输出。
+      // 注意：必须放在参数顶层，extra_body 在 openai-node SDK 里不被识别会被丢弃。
+      enable_thinking: false,
     })
     return resp.choices[0].message.content.trim()
   } catch (e) { return `(LLM调用失败: ${e.message})` }
